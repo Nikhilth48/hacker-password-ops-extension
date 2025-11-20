@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hacker Password Ops</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 340px;
+            padding: 14px;
+            font-family: "JetBrains Mono", "Fira Code", monospace;
+            background: radial-gradient(circle at top, #020617 0, #020617 35%, #000000 100%);
+            color: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .terminal-frame {
+            border-radius: 12px;
+            border: 1px solid #22c55e33;
+            background: #020617;
+            box-shadow: 0 0 20px #22c55e22;
+            padding: 10px 10px 12px;
+            position: relative;
+        }
+
+        .frame-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .traffic-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #4b5563;
+        }
+        .dot.red { background: #f97373; }
+        .dot.yellow { background: #fbbf24; }
+        .dot.green { background: #22c55e; }
+
+        .title-text {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #9ca3af;
+        }
+
+        .badge {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid #22c55e;
+            color: #bbf7d0;
+            background: #022c22;
+        }
+
+        .glitch-title {
+            font-size: 14px;
+            color: #a7f3d0;
+            text-shadow: 0 0 5px #22c55e, 0 0 12px #16a34a;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 10px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .password-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        #password {
+            flex: 1;
+            padding: 7px 9px;
+            font-size: 12px;
+            border-radius: 8px;
+            border: 1px solid #22c55e55;
+            background: #020617;
+            color: #bbf7d0;
+            outline: none;
+            caret-color: #22c55e;
+            text-overflow: ellipsis;
+        }
+
+        #password::placeholder {
+            color: #4b5563;
+        }
+
+        .mono-btn {
+            border-radius: 8px;
+            border: 1px solid #22c55e66;
+            background: #020617;
+            color: #a7f3d0;
+            padding: 7px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.1s ease;
+        }
+
+        .mono-btn:hover {
+            border-color: #22c55eaa;
+            box-shadow: 0 0 8px #22c55e55;
+        }
+
+        .mono-btn:active {
+            transform: scale(0.96);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1.2fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .slider-block, .options-block {
+            border-radius: 8px;
+            border: 1px solid #1f293755;
+            background: #020617;
+            padding: 6px 8px;
+        }
+
+        .block-label {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+        }
+
+        #lengthValue {
+            color: #a7f3d0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 999px;
+            background: #020617;
+            outline: none;
+            margin-top: 4px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #22c55e;
+            cursor: pointer;
+            border: 2px solid #022c22;
+            box-shadow: 0 0 6px #22c55eaa;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #22c55e;
+            cursor: pointer;
+            border: 2px solid #022c22;
+            box-shadow: 0 0 6px #22c55eaa;
+        }
+
+        .checkbox-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            font-size: 10px;
+        }
+
+        .checkbox-row label {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            color: #cbd5f5;
+            cursor: pointer;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 10px;
+            height: 10px;
+            accent-color: #22c55e;
+        }
+
+        .generate-btn {
+            width: 100%;
+            margin-bottom: 6px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #22c55eaa;
+            background: linear-gradient(135deg, #022c22, #064e3b);
+            color: #bbf7d0;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            box-shadow: 0 10px 20px #0f172a;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+        }
+
+        .generate-btn:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 12px 22px #22c55e33;
+        }
+
+        .generate-btn:active {
+            transform: translateY(1px) scale(0.99);
+            box-shadow: 0 7px 15px #22c55e22;
+        }
+
+        .strength-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .strength-label {
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 6px;
+            border-radius: 999px;
+            background: #020617;
+            border: 1px solid #1f2937;
+            overflow: hidden;
+            margin: 0 8px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ef4444, #f97316, #22c55e);
+            transition: width 0.15s ease;
+        }
+
+        #strengthText {
+            min-width: 52px;
+            text-align: right;
+            color: #a7f3d0;
+        }
+
+        .log-panel {
+            border-radius: 8px;
+            border: 1px solid #0f172a;
+            background: #020617;
+            font-size: 9px;
+            padding: 5px 7px;
+            color: #22c55e;
+            height: 64px;
+            overflow-y: auto;
+            font-family: "JetBrains Mono", monospace;
+        }
+
+        .log-line {
+            white-space: nowrap;
+        }
+
+        .log-prefix {
+            color: #4ade80;
+        }
+
+        .scanline {
+            pointer-events: none;
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                    to bottom,
+                    rgba(15, 23, 42, 0.1) 0px,
+                    rgba(15, 23, 42, 0.1) 1px,
+                    transparent 1px,
+                    transparent 3px
+            );
+            mix-blend-mode: soft-light;
+            opacity: 0.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal-frame">
+        <div class="scanline"></div>
+
+        <div class="frame-header">
+            <div class="traffic-dots">
+                <div class="dot red"></div>
+                <div class="dot yellow"></div>
+                <div class="dot green"></div>
+            </div>
+            <div class="title-text">PASSWORD / OPS // SESSION</div>
+            <div class="badge">ONLINE</div>
+        </div>
+
+        <div class="glitch-title">> GENERATE_SECURE_PASSWORD()</div>
+        <div class="subtitle">CLI-style utility for high-entropy credentials.</div>
+
+        <div class="password-row">
+            <input id="password" type="text" placeholder="press [GENERATE] to begin" readonly>
+            <button id="copy" class="mono-btn" title="Copy password">
+                <span>📋</span>
+                <span>COPY</span>
+            </button>
+        </div>
+
+        <div class="controls-grid">
+            <div class="slider-block">
+                <div class="block-label">LENGTH</div>
+                <div class="slider-header">
+                    <span>char_count</span>
+                    <span id="lengthValue">16</span>
+                </div>
+                <input type="range" id="lengthSlider" min="8" max="32" value="16">
+            </div>
+
+            <div class="options-block">
+                <div class="block-label">CHARSET</div>
+                <div class="checkbox-row">
+                    <label><input type="checkbox" id="optLower" checked> a-z</label>
+                    <label><input type="checkbox" id="optUpper" checked> A-Z</label>
+                    <label><input type="checkbox" id="optDigits" checked> 0-9</label>
+                    <label><input type="checkbox" id="optSymbols" checked> !@#$</label>
+                </div>
+            </div>
+        </div>
+
+        <button id="generate" class="generate-btn">
+            <span>▶</span>
+            <span>GENERATE</span>
+        </button>
+
+        <div class="strength-row">
+            <span class="strength-label">STRENGTH</span>
+            <div class="strength-bar">
+                <div id="strengthFill" class="strength-fill"></div>
+            </div>
+            <span id="strengthText">IDLE</span>
+        </div>
+
+        <div id="logPanel" class="log-panel">
+            <div class="log-line"><span class="log-prefix">[BOOT]</span> initializing password_ops module...</div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

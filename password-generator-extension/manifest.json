@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Hacker Password Ops",
+  "version": "1.0",
+  "description": "Generate strong passwords with a hacker-style terminal UI.",
+  "action": {
+    "default_title": "Hacker Password Ops",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "clipboardWrite"
+  ]
+}
